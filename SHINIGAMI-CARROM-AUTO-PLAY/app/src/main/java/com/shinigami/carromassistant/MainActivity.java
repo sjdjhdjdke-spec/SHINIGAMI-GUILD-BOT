@@ -3,6 +3,8 @@ package com.shinigami.carromassistant;
 import android.app.Activity;
 import android.os.Bundle;
 import android.content.Intent;
+import android.net.Uri;
+import android.provider.Settings;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -66,6 +68,10 @@ public class MainActivity extends Activity {
         TextView gameInfo=label("Tap below to open the official game installed on this phone.",13,Color.LTGRAY,false);
         gameInfo.setGravity(Gravity.CENTER); launch.addView(gameInfo); gap(launch,12);
         Button open=button("OPEN CARROM POOL"); launch.addView(open); open.setOnClickListener(v->openCarrom());
+        gap(launch,8);
+        Button overlay=button("ENABLE IN-GAME AIM LINE");
+        launch.addView(overlay);
+        overlay.setOnClickListener(v->enableAimOverlay());
         gap(root,16);
 
         LinearLayout controls=panel(); root.addView(controls);
@@ -115,6 +121,17 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,48,1); lp.setMargins(3,5,3,0);
         row.addView(b,lp);
         b.setOnClickListener(v->{selectedLineColor=color; lineColorValue.setText("Selected: "+name);});
+    }
+    private void enableAimOverlay() {
+        if (!Settings.canDrawOverlays(this)) {
+            Intent permission=new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                Uri.parse("package:"+getPackageName()));
+            startActivity(permission);
+            Toast.makeText(this,"Allow Display over other apps, return here, then tap ENABLE IN-GAME AIM LINE again.",Toast.LENGTH_LONG).show();
+            return;
+        }
+        startService(new Intent(this,AimOverlayService.class));
+        Toast.makeText(this,"Aim line overlay started. Open Carrom Pool now.",Toast.LENGTH_LONG).show();
     }
     private void openCarrom() {
         Intent i=getPackageManager().getLaunchIntentForPackage("com.miniclip.carrom");
