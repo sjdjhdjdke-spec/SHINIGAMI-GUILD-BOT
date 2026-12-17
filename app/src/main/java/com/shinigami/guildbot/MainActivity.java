@@ -106,7 +106,7 @@ public class MainActivity extends Activity {
         addLog("Saved Player UID: "+uid+(guild.isEmpty()?"":" • Guild: "+guild));
     }
     private void openGame() {
-        String[] packages = {"com.dts.freefireth","com.dts.freefiremax"};
+        String[] packages = {"com.garena.game.ffi","com.dts.freefiremax","com.dts.freefireth"};
         PackageManager pm = getPackageManager();
         for (String p: packages) {
             Intent launch = pm.getLaunchIntentForPackage(p);
